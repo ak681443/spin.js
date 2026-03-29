@@ -33,11 +33,15 @@
     "start": "serve site/"
   },
   "devDependencies": {
+    "@types/jsdom": "^28.0.1",
+    "@types/node": "^25.5.0",
     "grunt": "^1.6.1",
     "grunt-contrib-copy": "^1.0.0",
     "grunt-gh-pages": "^4.0.0",
+    "jsdom": "^29.0.1",
     "rollup": "^4.18.1",
     "serve": "^14.2.3",
+    "tsx": "^4.21.0",
     "typescript": "^5.5.3"
   }
 }
