@@ -32,6 +32,16 @@ export class Spinner {
 
     constructor(opts: SpinnerOptions = {}) {
         this.opts = { ...defaults, ...opts };
+        // CVE-2026-3884: clamp `lines` to a safe maximum to prevent unbounded
+        // DOM allocation when untrusted input flows into the Spinner constructor.
+        const MAX_LINES = 500;
+        if (this.opts.lines > MAX_LINES) {
+            this.opts.lines = MAX_LINES;
+        }
+        // Also guard against non-positive values which would produce no spinner or infinite loops
+        if (this.opts.lines < 1) {
+            this.opts.lines = defaults.lines;
+        }
     }
 
     /**

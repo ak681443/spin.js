@@ -6,7 +6,10 @@
         "forceConsistentCasingInFileNames": true,
         "noUnusedLocals": true,
         "strict": true,
-        "declaration": true
+        "declaration": true,
+        "paths": {
+            "jsdom": ["./test-jsdom.ts"]
+        }
     },
     "files": [
         "spin.ts"
