@@ -32,6 +32,16 @@ export class Spinner {
 
     constructor(opts: SpinnerOptions = {}) {
         this.opts = { ...defaults, ...opts };
+
+        // CVE-2026-3884: clamp `lines` to a safe range to prevent
+        // unbounded DOM-node allocation via untrusted constructor input.
+        const MAX_LINES = 100;
+        const MIN_LINES = 1;
+        if (!Number.isInteger(this.opts.lines) || this.opts.lines < MIN_LINES) {
+            this.opts.lines = MIN_LINES;
+        } else if (this.opts.lines > MAX_LINES) {
+            this.opts.lines = MAX_LINES;
+        }
     }
 
     /**
