@@ -1,5 +1,5 @@
-import { SpinnerOptions } from './SpinnerOptions.js';
-export { SpinnerOptions } from './SpinnerOptions.js';
+import type { SpinnerOptions } from './SpinnerOptions.js';
+export type { SpinnerOptions } from './SpinnerOptions.js';
 
 const defaults: Required<SpinnerOptions> = {
     lines: 12,
@@ -32,6 +32,18 @@ export class Spinner {
 
     constructor(opts: SpinnerOptions = {}) {
         this.opts = { ...defaults, ...opts };
+
+        // CVE-2026-3884: clamp `lines` to a safe range to prevent runaway
+        // DOM allocation when untrusted input flows into the constructor.
+        const MAX_LINES = 100;
+        const MIN_LINES = 1;
+        if (!Number.isFinite(this.opts.lines) || this.opts.lines < MIN_LINES) {
+            this.opts.lines = MIN_LINES;
+        } else if (this.opts.lines > MAX_LINES) {
+            this.opts.lines = MAX_LINES;
+        } else {
+            this.opts.lines = Math.floor(this.opts.lines);
+        }
     }
 
     /**
