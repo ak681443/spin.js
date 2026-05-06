@@ -87,6 +87,12 @@ function getColor(color: string | string[], idx: number): string {
 }
 
 /**
+ * Maximum number of spinner lines allowed. Values above this limit are clamped
+ * to prevent unbounded DOM node creation from untrusted input (CVE-2026-3884).
+ */
+const MAX_LINES = 100;
+
+/**
  * Internal method that draws the individual lines.
  */
 function drawLines(el: HTMLElement, opts: Required<SpinnerOptions>): void {
@@ -101,7 +107,9 @@ function drawLines(el: HTMLElement, opts: Required<SpinnerOptions>): void {
 
     let shadows = parseBoxShadow(shadow);
 
-    for (let i = 0; i < opts.lines; i++) {
+    // Clamp lines to MAX_LINES to prevent DoS via excessive DOM node creation
+    let lineCount = Math.min(opts.lines, MAX_LINES);
+    for (let i = 0; i < lineCount; i++) {
         let degrees = ~~(360 / opts.lines * i + opts.rotate);
 
         let backgroundLine = document.createElement('div');
