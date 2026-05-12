@@ -1,5 +1,5 @@
-import { SpinnerOptions } from './SpinnerOptions.js';
-export { SpinnerOptions } from './SpinnerOptions.js';
+import type { SpinnerOptions } from './SpinnerOptions.js';
+export type { SpinnerOptions } from './SpinnerOptions.js';
 
 const defaults: Required<SpinnerOptions> = {
     lines: 12,
@@ -32,6 +32,16 @@ export class Spinner {
 
     constructor(opts: SpinnerOptions = {}) {
         this.opts = { ...defaults, ...opts };
+
+        // Clamp `lines` to a safe range to prevent DoS via unbounded DOM
+        // allocation (CVE-2026-3884). Spinners with more than 100 lines are
+        // not meaningful visually; values ≤ 0 fall back to the default.
+        const MAX_LINES = 100;
+        if (!Number.isFinite(this.opts.lines) || this.opts.lines < 1) {
+            this.opts.lines = defaults.lines;
+        } else if (this.opts.lines > MAX_LINES) {
+            this.opts.lines = MAX_LINES;
+        }
     }
 
     /**
